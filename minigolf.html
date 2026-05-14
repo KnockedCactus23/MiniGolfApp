@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiniGolf Club — Marcador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green-deep: #0d3320;
+    --green-mid: #1a5c38;
+    --green-bright: #2e9e60;
+    --green-light: #7fcfa0;
+    --green-pale: #d4f0e0;
+    --cream: #f5f0e8;
+    --gold: #e8b84b;
+    --gold-dark: #b88a28;
+    --white: #ffffff;
+    --text-dark: #0d2015;
+    --text-mid: #2a5040;
+    --red: #d94040;
+    --shadow: 0 4px 24px rgba(13,51,32,0.18);
+    --shadow-card: 0 2px 12px rgba(13,51,32,0.12);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--green-deep);
+    min-height: 100vh;
+    color: var(--cream);
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Grass texture background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 40px,
+        rgba(255,255,255,0.015) 40px,
+        rgba(255,255,255,0.015) 80px
+      ),
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 40px,
+        rgba(255,255,255,0.015) 40px,
+        rgba(255,255,255,0.015) 80px
+      );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 4rem;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  .flag-icon {
+    font-size: 2.5rem;
+    display: block;
+    margin-bottom: 0.25rem;
+    filter: drop-shadow(0 2px 8px rgba(0,0,0,0.4));
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.8rem;
+    letter-spacing: 0.06em;
+    color: var(--gold);
+    text-shadow: 0 2px 0 var(--gold-dark), 0 4px 16px rgba(0,0,0,0.4);
+    line-height: 1;
+    margin-bottom: 0.2rem;
+  }
+
+  .logo span {
+    color: var(--white);
+  }
+
+  .tagline {
+    font-size: 0.8rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--green-light);
+    font-weight: 500;
+  }
+
+  /* Cards */
+  .card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 1.75rem;
+    margin-bottom: 1.25rem;
+    backdrop-filter: blur(6px);
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .card-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.12em;
+    color: var(--green-light);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .card-title::before {
+    content: '';
+    width: 3px;
+    height: 1.1em;
+    background: var(--gold);
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  /* Create user form */
+  .input-row {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  input[type="text"] {
+    flex: 1;
+    background: rgba(255,255,255,0.08);
+    border: 1.5px solid rgba(255,255,255,0.15);
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    color: var(--white);
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  input[type="text"]::placeholder {
+    color: rgba(255,255,255,0.3);
+  }
+
+  input[type="text"]:focus {
+    border-color: var(--gold);
+    background: rgba(255,255,255,0.12);
+  }
+
+  .btn {
+    border: none;
+    border-radius: 12px;
+    padding: 0.75rem 1.25rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s, opacity 0.15s;
+  }
+
+  .btn:active { transform: scale(0.97); }
+
+  .btn-primary {
+    background: var(--gold);
+    color: var(--text-dark);
+  }
+
+  .btn-primary:hover { opacity: 0.9; }
+
+  .btn-green {
+    background: var(--green-bright);
+    color: var(--white);
+  }
+
+  .btn-green:hover { opacity: 0.9; }
+
+  .btn-danger {
+    background: rgba(217,64,64,0.15);
+    color: #f08080;
+    border: 1px solid rgba(217,64,64,0.25);
+    padding: 0.4rem 0.7rem;
+    font-size: 0.8rem;
+    border-radius: 8px;
+  }
+
+  /* No users message */
+  .empty-state {
+    text-align: center;
+    padding: 1.5rem;
+    color: rgba(255,255,255,0.3);
+    font-size: 0.9rem;
+    display: none;
+  }
+
+  /* Player list */
+  .player-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .player-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: border-color 0.2s, background 0.2s;
+    animation: fadeUp 0.3s ease both;
+  }
+
+  .player-card.active {
+    border-color: var(--gold);
+    background: rgba(232,184,75,0.08);
+  }
+
+  .rank-badge {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem;
+    color: var(--gold);
+    min-width: 2rem;
+    text-align: center;
+  }
+
+  .rank-badge.top1 { color: var(--gold); }
+  .rank-badge.top2 { color: #c0c0c0; }
+  .rank-badge.top3 { color: #cd7f32; }
+
+  .avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--green-mid);
+    border: 2px solid var(--green-bright);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    color: var(--green-light);
+    flex-shrink: 0;
+  }
+
+  .player-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .player-name {
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--white);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .player-meta {
+    font-size: 0.75rem;
+    color: var(--green-light);
+    margin-top: 0.1rem;
+  }
+
+  .score-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .score-display {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    line-height: 1;
+    color: var(--gold);
+    min-width: 3rem;
+    text-align: center;
+  }
+
+  .score-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--green-light);
+  }
+
+  .btn-add-score {
+    background: var(--green-bright);
+    color: var(--white);
+    border: none;
+    border-radius: 10px;
+    width: 38px;
+    height: 38px;
+    font-size: 1.4rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.12s, background 0.15s;
+    flex-shrink: 0;
+  }
+
+  .btn-add-score:hover { background: #35b56e; }
+  .btn-add-score:active { transform: scale(0.92); }
+
+  .actions-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    align-items: center;
+  }
+
+  /* Notification toast */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(6px);
+    background: var(--green-mid);
+    color: var(--white);
+    padding: 0.7rem 1.4rem;
+    border-radius: 40px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s, transform 0.3s;
+    z-index: 100;
+    border: 1px solid var(--green-bright);
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Score animation */
+  @keyframes pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.35); color: #fff; }
+    100% { transform: scale(1); }
+  }
+
+  .score-pop { animation: pop 0.35s ease; }
+
+  /* Divider with hole icon */
+  .hole-divider {
+    text-align: center;
+    margin: 0.5rem 0;
+    color: rgba(255,255,255,0.15);
+    font-size: 1.2rem;
+  }
+
+  /* Scoreboard header */
+  .scoreboard-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .player-count {
+    font-size: 0.8rem;
+    color: var(--green-light);
+    background: rgba(255,255,255,0.06);
+    padding: 0.25rem 0.65rem;
+    border-radius: 20px;
+  }
+
+  .total-banner {
+    background: linear-gradient(135deg, var(--green-mid), var(--green-deep));
+    border: 1px solid var(--green-bright);
+    border-radius: 14px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1rem;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .total-label {
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--green-light);
+  }
+
+  .total-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    color: var(--gold);
+  }
+
+  .link-bar {
+    text-align: center;
+    margin-top: 1.5rem;
+    animation: fadeUp 0.5s 0.3s ease both;
+  }
+
+  .link-bar a {
+    color: var(--green-light);
+    text-decoration: none;
+    font-size: 0.85rem;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+  }
+  .link-bar a:hover { opacity: 1; }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Responsive */
+  @media (max-width: 420px) {
+    .logo { font-size: 3rem; }
+    .player-card { padding: 0.85rem 1rem; }
+    .score-display { font-size: 1.7rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <span class="flag-icon">⛳</span>
+    <div class="logo">Mini<span>Golf</span></div>
+    <div class="tagline">Club de amigos · Marcador oficial</div>
+  </div>
+
+  <!-- Create player -->
+  <div class="card" style="animation-delay:0.05s">
+    <div class="card-title">Nuevo jugador</div>
+    <div class="input-row">
+      <input type="text" id="usernameInput" placeholder="Nombre de usuario…" maxlength="20" />
+      <button class="btn btn-primary" onclick="createPlayer()">Agregar</button>
+    </div>
+  </div>
+
+  <!-- Scoreboard -->
+  <div class="card" style="animation-delay:0.1s">
+    <div class="scoreboard-header">
+      <div class="card-title" style="margin-bottom:0">Marcador</div>
+      <span class="player-count" id="playerCount">0 jugadores</span>
+    </div>
+
+    <div id="playerList" class="player-list"></div>
+    <div class="empty-state" id="emptyState">
+      Agrega jugadores para comenzar el torneo 🏌️
+    </div>
+
+    <div class="total-banner" id="totalBanner" style="display:none">
+      <span class="total-label">Total de golpes jugados</span>
+      <span class="total-number" id="totalStrokes">0</span>
+    </div>
+  </div>
+
+  <div class="link-bar">
+    <a href="https://minigolfclub.io" target="_blank">🌐 minigolfclub.io — juega en línea</a>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const STORAGE_KEY = 'minigolf_players_v1';
+
+  let players = [];
+
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(players));
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) players = JSON.parse(raw);
+    } catch(e) { players = []; }
+  }
+
+  function createPlayer() {
+    const input = document.getElementById('usernameInput');
+    const name = input.value.trim();
+    if (!name) { showToast('Escribe un nombre primero'); return; }
+    if (players.find(p => p.name.toLowerCase() === name.toLowerCase())) {
+      showToast('Ese nombre ya existe'); return;
+    }
+    players.push({ id: Date.now(), name, score: 0, added: new Date().toLocaleDateString('es-MX') });
+    input.value = '';
+    save();
+    render();
+    showToast(`¡${name} se unió al torneo!`);
+  }
+
+  function addScore(id, amount) {
+    const p = players.find(p => p.id === id);
+    if (!p) return;
+    p.score += amount;
+    save();
+    render();
+    const el = document.querySelector(`[data-score="${id}"]`);
+    if (el) {
+      el.classList.remove('score-pop');
+      void el.offsetWidth;
+      el.classList.add('score-pop');
+    }
+  }
+
+  function removePlayer(id) {
+    const p = players.find(p => p.id === id);
+    if (!p) return;
+    players = players.filter(p => p.id !== id);
+    save();
+    render();
+    showToast(`${p.name} eliminado`);
+  }
+
+  function getInitials(name) {
+    return name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2);
+  }
+
+  function getRankLabel(rank) {
+    if (rank === 1) return '<span class="rank-badge top1">🥇</span>';
+    if (rank === 2) return '<span class="rank-badge top2">🥈</span>';
+    if (rank === 3) return '<span class="rank-badge top3">🥉</span>';
+    return `<span class="rank-badge">${rank}</span>`;
+  }
+
+  function render() {
+    const list = document.getElementById('playerList');
+    const empty = document.getElementById('emptyState');
+    const countEl = document.getElementById('playerCount');
+    const banner = document.getElementById('totalBanner');
+    const totalEl = document.getElementById('totalStrokes');
+
+    const sorted = [...players].sort((a, b) => b.score - a.score);
+    const total = players.reduce((s, p) => s + p.score, 0);
+
+    countEl.textContent = players.length === 1 ? '1 jugador' : `${players.length} jugadores`;
+
+    if (sorted.length === 0) {
+      list.innerHTML = '';
+      empty.style.display = 'block';
+      banner.style.display = 'none';
+      return;
+    }
+
+    empty.style.display = 'none';
+    banner.style.display = 'flex';
+    totalEl.textContent = total;
+
+    list.innerHTML = sorted.map((p, i) => `
+      <div class="player-card ${p.score === sorted[0].score && sorted[0].score > 0 ? 'active' : ''}">
+        ${getRankLabel(i + 1)}
+        <div class="avatar">${getInitials(p.name)}</div>
+        <div class="player-info">
+          <div class="player-name">${p.name}</div>
+          <div class="player-meta">Desde ${p.added}</div>
+        </div>
+        <div class="score-block">
+          <div class="score-display" data-score="${p.id}">${p.score}</div>
+          <div class="score-label">golpes</div>
+        </div>
+        <div class="actions-col">
+          <button class="btn-add-score" onclick="addScore(${p.id}, 1)" title="Agregar golpe">+</button>
+          <button class="btn btn-danger" onclick="removePlayer(${p.id})">✕</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // Enter key on input
+  document.getElementById('usernameInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') createPlayer();
+  });
+
+  load();
+  render();
+</script>
+</body>
+</html>
